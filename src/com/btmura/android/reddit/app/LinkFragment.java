@@ -18,9 +18,12 @@ package com.btmura.android.reddit.app;
 
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.DialogInterface;
 import android.content.DialogInterface.OnClickListener;
+import android.content.Intent;
 import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.text.TextUtils;
@@ -84,6 +87,19 @@ public class LinkFragment extends Fragment implements OnLongClickListener {
     webView.setOnLongClickListener(this);
 
     webView.setWebViewClient(new WebViewClient() {
+      @Override
+      public boolean shouldOverrideUrlLoading(WebView view, String url) {
+        if (url == null || url.startsWith("http://") || url.startsWith("https://")) {
+          return false;
+        }
+        try {
+          startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+          return true;
+        } catch (ActivityNotFoundException e) {
+          return false;
+        }
+      }
+
       @Override
       public void onPageStarted(WebView view, String url, Bitmap favicon) {
         if (progress != null) {
